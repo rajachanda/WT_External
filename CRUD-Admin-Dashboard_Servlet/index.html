@@ -1,0 +1,541 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Admin Dashboard - Product Management</title>
+    <link rel="stylesheet" href="style.css">
+</head>
+<body>
+    <!-- Header Section -->
+    <header class="header">
+        <div class="header-container">
+            <div class="logo-section">
+                <img src="../assets/images/logo.png" alt="VNR VJIET Logo" class="logo">
+                <div class="logo-text">
+                    <h1>VNR VJIET</h1>
+                    <p>Admin Panel</p>
+                </div>
+            </div>
+            <nav class="nav">
+                <a href="#dashboard" class="nav-link active">Dashboard</a>
+                <a href="#products" class="nav-link">Products</a>
+                <a href="#help" class="nav-link">Help</a>
+            </nav>
+        </div>
+        <div class="header-strip">
+            <span>Dashboard intelligence</span>
+            <span>Product tracking</span>
+            <span>Fast actions</span>
+            <span>VNR VJIET</span>
+        </div>
+    </header>
+
+    <!-- Main Container -->
+    <div class="container">
+        <!-- Sidebar -->
+        <aside class="sidebar">
+            <div class="sidebar-menu">
+                <div class="menu-item active" onclick="showSection('dashboard', this)">
+                    <span class="icon">📊</span>
+                    <span class="label">Dashboard</span>
+                </div>
+                <div class="menu-item" onclick="showSection('products', this)">
+                    <span class="icon">📦</span>
+                    <span class="label">Products</span>
+                </div>
+                <div class="menu-item" onclick="showSection('add-product', this, true)">
+                    <span class="icon">➕</span>
+                    <span class="label">Add Product</span>
+                </div>
+                <div class="menu-item" onclick="clearAllData()">
+                    <span class="icon">🗑️</span>
+                    <span class="label">Clear Data</span>
+                </div>
+            </div>
+        </aside>
+
+        <!-- Main Content -->
+        <main class="main-content">
+            <section class="hero-banner">
+                <div class="hero-banner-copy">
+                    <span class="eyebrow">Product command panel</span>
+                    <h2>Manage your inventory with a cleaner, faster admin experience.</h2>
+                    <p>Monitor key metrics, edit products in seconds, and keep the interface easy for daily use.</p>
+                    <div id="dataSourcePill" class="data-source-pill">Data Source: Checking...</div>
+                </div>
+                <div class="hero-banner-actions">
+                    <button class="btn btn-primary" onclick="showSection('add-product', this, true)">+ Quick Add</button>
+                    <button class="btn btn-secondary" onclick="showSection('products', this)">View Inventory</button>
+                </div>
+            </section>
+
+            <!-- Dashboard Section -->
+            <section id="dashboard" class="content-section active">
+                <h2>Dashboard Overview</h2>
+                <div class="dashboard-stats">
+                    <div class="stat-card">
+                        <div class="stat-icon">📦</div>
+                        <div class="stat-info">
+                            <h3>Total Products</h3>
+                            <p id="totalProducts">0</p>
+                        </div>
+                    </div>
+                    <div class="stat-card">
+                        <div class="stat-icon">💰</div>
+                        <div class="stat-info">
+                            <h3>Total Value</h3>
+                            <p id="totalValue">₹0</p>
+                        </div>
+                    </div>
+                    <div class="stat-card">
+                        <div class="stat-icon">📈</div>
+                        <div class="stat-info">
+                            <h3>Avg Price</h3>
+                            <p id="avgPrice">₹0</p>
+                        </div>
+                    </div>
+                    <div class="stat-card">
+                        <div class="stat-icon">⚙️</div>
+                        <div class="stat-info">
+                            <h3>Active Items</h3>
+                            <p id="activeItems">0</p>
+                        </div>
+                    </div>
+                </div>
+            </section>
+
+            <!-- Products Section -->
+            <section id="products" class="content-section">
+                <div class="section-header">
+                    <h2>Product Management</h2>
+                    <button class="btn btn-primary" onclick="showSection('add-product', this, true)">+ Add New Product</button>
+                </div>
+
+                <div class="search-filter">
+                    <input type="text" id="searchInput" placeholder="Search products by name or category..." class="search-box">
+                    <select id="categoryFilter" class="filter-select">
+                        <option value="">All Categories</option>
+                        <option value="Electronics">Electronics</option>
+                        <option value="Clothing">Clothing</option>
+                        <option value="Food">Food</option>
+                        <option value="Books">Books</option>
+                        <option value="Other">Other</option>
+                    </select>
+                </div>
+
+                <table class="product-table">
+                    <thead>
+                        <tr>
+                            <th>ID</th>
+                            <th>Product Name</th>
+                            <th>Category</th>
+                            <th>Price</th>
+                            <th>Stock</th>
+                            <th>Status</th>
+                            <th>Actions</th>
+                        </tr>
+                    </thead>
+                    <tbody id="productTableBody">
+                        <tr class="empty-row">
+                            <td colspan="7">No products available. Add a new product to get started.</td>
+                        </tr>
+                    </tbody>
+                </table>
+            </section>
+
+            <!-- Add/Edit Product Section -->
+            <section id="add-product" class="content-section">
+                <div class="form-container">
+                    <h2 id="formTitle">Add New Product</h2>
+                    <form id="productForm" class="product-form" onsubmit="saveProduct(event)">
+                        <input type="hidden" id="productId">
+
+                        <div class="form-group">
+                            <label for="productName">Product Name *</label>
+                            <input type="text" id="productName" required placeholder="Enter product name">
+                            <span class="error-message" id="nameError"></span>
+                        </div>
+
+                        <div class="form-row">
+                            <div class="form-group">
+                                <label for="category">Category *</label>
+                                <select id="category" required>
+                                    <option value="">Select Category</option>
+                                    <option value="Electronics">Electronics</option>
+                                    <option value="Clothing">Clothing</option>
+                                    <option value="Food">Food</option>
+                                    <option value="Books">Books</option>
+                                    <option value="Other">Other</option>
+                                </select>
+                                <span class="error-message" id="categoryError"></span>
+                            </div>
+
+                            <div class="form-group">
+                                <label for="price">Price (₹) *</label>
+                                <input type="number" id="price" required placeholder="0.00" step="0.01" min="0">
+                                <span class="error-message" id="priceError"></span>
+                            </div>
+                        </div>
+
+                        <div class="form-row">
+                            <div class="form-group">
+                                <label for="stock">Stock Quantity *</label>
+                                <input type="number" id="stock" required placeholder="0" min="0" value="0">
+                                <span class="error-message" id="stockError"></span>
+                            </div>
+
+                            <div class="form-group">
+                                <label for="sku">SKU *</label>
+                                <input type="text" id="sku" required placeholder="Enter SKU">
+                                <span class="error-message" id="skuError"></span>
+                            </div>
+                        </div>
+
+                        <div class="form-group">
+                            <label for="description">Description</label>
+                            <textarea id="description" placeholder="Enter product description" rows="4"></textarea>
+                        </div>
+
+                        <div class="form-group">
+                            <label for="status">Status</label>
+                            <select id="status">
+                                <option value="Active">Active</option>
+                                <option value="Inactive">Inactive</option>
+                            </select>
+                        </div>
+
+                        <div class="form-actions">
+                            <button type="submit" class="btn btn-success">Save Product</button>
+                            <button type="reset" class="btn btn-secondary" onclick="resetForm()">Cancel</button>
+                        </div>
+                    </form>
+                </div>
+            </section>
+        </main>
+    </div>
+
+    <!-- Modal for Edit/View -->
+    <div id="editModal" class="modal">
+        <div class="modal-content">
+            <span class="close" onclick="closeModal()">&times;</span>
+            <h2>Product Details</h2>
+            <div id="modalBody"></div>
+        </div>
+    </div>
+
+    <!-- Footer Section -->
+    <footer class="footer">
+        <div class="footer-highlight">
+            <div>
+                <h3>VNR VJIET Admin Dashboard</h3>
+                <p>Professional product tracking with a polished interface and faster workflows.</p>
+            </div>
+            <a href="#dashboard" class="footer-highlight-btn">Top of Page</a>
+        </div>
+        <div class="footer-content">
+            <div class="footer-section">
+                <h4>VNR VJIET</h4>
+                <p>Vellore Institute of Technology - Engineering Excellence</p>
+            </div>
+            <div class="footer-section">
+                <h4>Quick Links</h4>
+                <a href="#about">About</a>
+                <a href="#contact">Contact</a>
+                <a href="#privacy">Privacy</a>
+            </div>
+            <div class="footer-section">
+                <h4>Support</h4>
+                <a href="#help">Help Center</a>
+                <a href="#docs">Documentation</a>
+            </div>
+        </div>
+        <div class="footer-bottom">
+            <p>&copy; 2026 VNR VJIET Admin Dashboard. All rights reserved.</p>
+        </div>
+    </footer>
+
+    <script>
+        // Frontend will try to use the API at /api; falls back to localStorage if unavailable.
+        let products = [];
+        let nextId = 1;
+        let useApi = false;
+        const apiBase = window.location.protocol === 'file:' ? 'http://localhost:3000' : '';
+
+        function apiUrl(path) {
+            return `${apiBase}${path}`;
+        }
+
+        function updateDataSourcePill() {
+            const pill = document.getElementById('dataSourcePill');
+            if (!pill) return;
+            if (useApi) {
+                pill.textContent = `Data Source: MySQL API (${apiUrl('/api')})`;
+                pill.classList.remove('local');
+                pill.classList.add('api');
+            } else {
+                pill.textContent = 'Data Source: localStorage fallback (not MySQL)';
+                pill.classList.remove('api');
+                pill.classList.add('local');
+            }
+        }
+
+        const sampleProducts = [
+            { id: 1, name: 'Laptop', category: 'Electronics', price: 45000, stock: 5, sku: 'LAP001', description: 'High performance laptop', status: 'Active' },
+            { id: 2, name: 'Mouse', category: 'Electronics', price: 500, stock: 20, sku: 'MOU001', description: 'Wireless mouse', status: 'Active' },
+            { id: 3, name: 'T-Shirt', category: 'Clothing', price: 300, stock: 50, sku: 'TSH001', description: 'Cotton T-Shirt', status: 'Active' }
+        ];
+
+        async function initApp() {
+            // detect API
+            try {
+                const ping = await fetch(apiUrl('/api/ping'));
+                if (ping.ok) useApi = true;
+            } catch (e) {
+                useApi = false;
+            }
+
+            if (useApi) {
+                try {
+                    products = await fetch(apiUrl('/api/products')).then(r => r.json());
+                    nextId = products.length ? Math.max(...products.map(p => p.id)) + 1 : 1;
+                } catch (e) {
+                    console.error('Failed loading products from API, falling back to localStorage', e);
+                    useApi = false;
+                    loadFromLocal();
+                }
+            } else {
+                loadFromLocal();
+            }
+
+            updateDataSourcePill();
+            updateDashboard();
+            renderProducts();
+        }
+
+        function loadFromLocal() {
+            products = JSON.parse(localStorage.getItem('products')) || sampleProducts;
+            nextId = Math.max(...products.map(p => p.id), 0) + 1;
+        }
+
+        // Save to localStorage only when not using API
+        function saveToStorage() {
+            if (!useApi) localStorage.setItem('products', JSON.stringify(products));
+            updateDashboard();
+            renderProducts();
+        }
+
+        // Show section
+        function showSection(sectionId, source, shouldReset) {
+            document.querySelectorAll('.content-section').forEach(sec => sec.classList.remove('active'));
+            document.getElementById(sectionId).classList.add('active');
+
+            document.querySelectorAll('.menu-item').forEach(item => item.classList.remove('active'));
+            // prefer explicit source (passed from onclick), fallback to global event if present
+            const ev = (typeof source !== 'undefined' && source) ? source : (typeof event !== 'undefined' ? event.target : null);
+            try { ev?.closest('.menu-item')?.classList.add('active'); } catch (e) { /* ignore */ }
+
+            if (sectionId === 'products') renderProducts();
+            if (sectionId === 'dashboard') updateDashboard();
+            if (sectionId === 'add-product' && shouldReset) resetForm();
+        }
+
+        // Update dashboard stats
+        function updateDashboard() {
+            const totalProducts = products.length;
+            const totalValue = products.reduce((sum, p) => sum + (p.price * p.stock), 0);
+            const avgPrice = totalProducts > 0 ? (totalValue / products.reduce((sum, p) => sum + p.stock, 0)).toFixed(2) : 0;
+            const activeItems = products.filter(p => p.status === 'Active').length;
+
+            document.getElementById('totalProducts').textContent = totalProducts;
+            document.getElementById('totalValue').textContent = '₹' + totalValue.toLocaleString();
+            document.getElementById('avgPrice').textContent = '₹' + avgPrice;
+            document.getElementById('activeItems').textContent = activeItems;
+        }
+
+        // Render products table
+        function renderProducts() {
+            const searchTerm = document.getElementById('searchInput').value.toLowerCase();
+            const categoryFilter = document.getElementById('categoryFilter').value;
+
+            let filtered = products.filter(p => {
+                const matchSearch = p.name.toLowerCase().includes(searchTerm) || p.category.toLowerCase().includes(searchTerm);
+                const matchCategory = !categoryFilter || p.category === categoryFilter;
+                return matchSearch && matchCategory;
+            });
+
+            const tbody = document.getElementById('productTableBody');
+            if (filtered.length === 0) {
+                tbody.innerHTML = '<tr class="empty-row"><td colspan="7">No products found</td></tr>';
+                return;
+            }
+
+            tbody.innerHTML = filtered.map(p => `
+                <tr>
+                    <td>${p.id}</td>
+                    <td><strong>${p.name}</strong></td>
+                    <td><span class="badge">${p.category}</span></td>
+                    <td>₹${p.price.toLocaleString()}</td>
+                    <td><span class="stock-badge ${p.stock > 10 ? 'high' : p.stock > 0 ? 'medium' : 'low'}">${p.stock}</span></td>
+                    <td><span class="status-badge ${p.status === 'Active' ? 'active' : 'inactive'}">${p.status}</span></td>
+                    <td>
+                        <button class="btn-icon" onclick="editProduct(${p.id})" title="Edit">✏️</button>
+                        <button class="btn-icon" onclick="deleteProduct(${p.id})" title="Delete">🗑️</button>
+                    </td>
+                </tr>
+            `).join('');
+        }
+
+        // Validate form
+        function validateForm() {
+            let isValid = true;
+            const name = document.getElementById('productName').value.trim();
+            const category = document.getElementById('category').value;
+            const price = parseFloat(document.getElementById('price').value);
+            const sku = document.getElementById('sku').value.trim();
+
+            document.querySelectorAll('.error-message').forEach(el => el.textContent = '');
+
+            if (!name || name.length < 3) {
+                document.getElementById('nameError').textContent = 'Product name must be at least 3 characters';
+                isValid = false;
+            }
+
+            if (!category) {
+                document.getElementById('categoryError').textContent = 'Category is required';
+                isValid = false;
+            }
+
+            if (isNaN(price) || price < 0) {
+                document.getElementById('priceError').textContent = 'Please enter a valid price';
+                isValid = false;
+            }
+
+            if (!sku || sku.length < 3) {
+                document.getElementById('skuError').textContent = 'SKU must be at least 3 characters';
+                isValid = false;
+            }
+
+            return isValid;
+        }
+
+        // Save product (uses API when available)
+        async function saveProduct(e) {
+            e.preventDefault();
+            if (!validateForm()) return;
+
+            const id = document.getElementById('productId').value;
+            const productData = {
+                name: document.getElementById('productName').value,
+                category: document.getElementById('category').value,
+                price: parseFloat(document.getElementById('price').value),
+                stock: parseInt(document.getElementById('stock').value),
+                sku: document.getElementById('sku').value,
+                description: document.getElementById('description').value,
+                status: document.getElementById('status').value
+            };
+
+            if (useApi) {
+                try {
+                    if (id) {
+                        const res = await fetch(apiUrl(`/api/products/${id}`), {
+                            method: 'PUT', headers: {'Content-Type':'application/json'}, body: JSON.stringify(productData)
+                        });
+                        const updated = await res.json();
+                        const idx = products.findIndex(p => p.id === updated.id);
+                        if (idx >= 0) products[idx] = updated;
+                    } else {
+                        const res = await fetch(apiUrl('/api/products'), { method: 'POST', headers: {'Content-Type':'application/json'}, body: JSON.stringify(productData)});
+                        const created = await res.json();
+                        products.push(created);
+                    }
+                } catch (err) {
+                    console.error('API save error', err);
+                    alert('Failed to save to server. See console.');
+                }
+            } else {
+                if (id) {
+                    const index = products.findIndex(p => p.id === parseInt(id));
+                    products[index] = Object.assign({id: parseInt(id)}, productData);
+                } else {
+                    const newProduct = Object.assign({id: nextId++}, productData);
+                    products.push(newProduct);
+                }
+            }
+
+            saveToStorage();
+            showSection('products');
+            alert('Product saved successfully!');
+        }
+
+        // Edit product
+        function editProduct(id) {
+            const product = products.find(p => p.id === id);
+            if (!product) return;
+
+            document.getElementById('productId').value = id;
+            document.getElementById('productName').value = product.name;
+            document.getElementById('category').value = product.category;
+            document.getElementById('price').value = product.price;
+            document.getElementById('stock').value = product.stock;
+            document.getElementById('sku').value = product.sku;
+            document.getElementById('description').value = product.description;
+            document.getElementById('status').value = product.status;
+            document.getElementById('formTitle').textContent = 'Edit Product';
+
+            showSection('add-product');
+        }
+
+        // Delete product
+        async function deleteProduct(id) {
+            if (!confirm('Are you sure you want to delete this product?')) return;
+            if (useApi) {
+                try {
+                    await fetch(apiUrl(`/api/products/${id}`), { method: 'DELETE' });
+                    products = products.filter(p => p.id !== id);
+                } catch (err) {
+                    console.error('API delete error', err);
+                    alert('Failed to delete on server. See console.');
+                }
+            } else {
+                products = products.filter(p => p.id !== id);
+            }
+            saveToStorage();
+        }
+
+        // Reset form
+        function resetForm() {
+            document.getElementById('productForm').reset();
+            document.getElementById('productId').value = '';
+            document.getElementById('formTitle').textContent = 'Add New Product';
+            document.querySelectorAll('.error-message').forEach(el => el.textContent = '');
+        }
+
+        // Clear all data
+        async function clearAllData() {
+            if (!confirm('Are you sure you want to clear all products? This cannot be undone!')) return;
+            if (useApi) {
+                // delete all one by one
+                for (const p of products.slice()) {
+                    try { await fetch(apiUrl(`/api/products/${p.id}`), { method: 'DELETE' }); } catch (e) { console.error(e); }
+                }
+                products = [];
+                nextId = 1;
+            } else {
+                products = [];
+                nextId = 1;
+                localStorage.removeItem('products');
+            }
+            saveToStorage();
+            alert('All products have been cleared!');
+        }
+
+        // Search and filter
+        document.getElementById('searchInput')?.addEventListener('input', renderProducts);
+        document.getElementById('categoryFilter')?.addEventListener('change', renderProducts);
+
+        // Initial load
+        initApp();
+    </script>
+</body>
+</html>
